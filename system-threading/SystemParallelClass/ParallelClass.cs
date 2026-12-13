@@ -253,7 +253,26 @@
 
         public static void RunParallelForTaskScheduler(int lowerBound, int upperBound)
         {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
 
+            Console.WriteLine($"1. Create the ParallelOptions and pass the TaskScheduler: TwoThreadTaskScheduler");
+            ParallelOptions options = new() { TaskScheduler = new TwoThreadTaskScheduler() };
+
+            Console.WriteLine($"Start an iteration from {lowerBound} to {upperBound} with the TaskScheduler: TwoThreadTaskScheduler");
+            try
+            {
+                ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, i =>
+                {
+                    Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Task: {Task.CurrentId} Iteration: {i}");
+                });
+
+                Console.WriteLine($"3. {(result.IsCompleted ? "COMPLETED" : "NOT COMPLETED")}");
+
+            }
+            catch(AggregateException ex)
+            {
+                Console.WriteLine($"An Error Ocurred: {ex.Message}");
+            }
         }
     }
 }
