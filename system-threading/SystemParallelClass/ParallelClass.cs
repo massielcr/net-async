@@ -274,5 +274,35 @@
                 Console.WriteLine($"An Error Ocurred: {ex.Message}");
             }
         }
+
+        public static void RunParallelForEachLocalState(int[] input)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine($"1. Start iterating through the input with {input.Length} elements");            
+            try
+            {
+                int sum = 0;
+
+                Parallel.ForEach(input,
+                                 () => 0,
+                                 (n, loopState, localSum) =>
+                                 {
+                                     localSum += n;
+
+                                     Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Task: {Task.CurrentId} Element: {n} localSum: {localSum}");
+
+                                     return localSum;
+                                 },
+                                 (localSum) => Interlocked.Add(ref sum, localSum)
+                        );
+
+                Console.WriteLine($"2. COMLETED - sum: {sum}");
+            }
+            catch(AggregateException ex)
+            {
+                Console.WriteLine($"An error ocurred: {ex.Message}");
+            }
+        }
     }
 }

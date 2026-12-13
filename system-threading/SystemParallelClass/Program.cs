@@ -15,8 +15,9 @@ class Program
             Console.WriteLine("[6]  - Parallel - For - ParallelOptions - MaxDegreeOfParallelism");
             Console.WriteLine("[7]  - Parallel - For - ParallelOptions - MaxDegreeOfParallelism - State");
             Console.WriteLine("[8]  - Parallel - For - ParallelOptions - TaskScheduler");
+            Console.WriteLine("[9]  - Parallel - ForEach - local state");
 
-            string? key = Console.ReadLine();
+            string ? key = Console.ReadLine();
 
             switch (key)
             {
@@ -45,6 +46,10 @@ class Program
                     goto default;
                 case "8":
                     ParallelClass.RunParallelForTaskScheduler(0, 10);
+                    goto default;
+                case "9":
+                    int[] input = { 4, 1, 6, 2, 9, 5, 10, 3 };
+                    ParallelClass.RunParallelForEachLocalState(input);
                     goto default;
                 default:
                     Console.WriteLine();
