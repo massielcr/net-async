@@ -139,11 +139,11 @@
         {
             Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
 
-            Console.WriteLine($"1. Create the CancellationTokenSource and add the token to the ParallelOptions ");
+            Console.WriteLine($"1. Create the ParallelOptions and pass the CancellationTokenSource");
             CancellationTokenSource cancellationTokenSource = new();
             ParallelOptions options = new() { CancellationToken = cancellationTokenSource.Token };
 
-            Console.WriteLine($"Start an iteration from {lowerBound} to {upperBound} that will cancell at {cancellationIndex}");
+            Console.WriteLine($"2. Start an iteration from {lowerBound} to {upperBound} that will cancell at {cancellationIndex}");
             try
             {
                 ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, (i, state) =>
@@ -169,7 +169,7 @@
 
                 if (result.IsCompleted)
                 {
-                    Console.WriteLine("COMPLETED");
+                    Console.WriteLine("3. COMPLETED");
                 }
             }            
             catch(OperationCanceledException ex)
@@ -184,6 +184,37 @@
             {
                 cancellationTokenSource.Dispose();
             }
+        }
+
+        public static void RunParallelForMaxDegreeOfParallelism(int lowerBound, int upperBound, int maxDegreeOfParallelism)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine($"1. Create the ParallelOptions and pass the MaxDegreeOfParallelism: {maxDegreeOfParallelism}");
+            ParallelOptions options = new() { MaxDegreeOfParallelism = maxDegreeOfParallelism };
+
+            Console.WriteLine($"2. Start an iteration from {lowerBound} to {upperBound} with a MaxDegreeOfParallelism of {maxDegreeOfParallelism}");
+            try
+            {
+                ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, (i, state) =>
+                {
+                    Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Task: {Task.CurrentId} Iteration: {i}");
+                });
+
+                if (result.IsCompleted)
+                {
+                    Console.WriteLine("3. COMPLETED");
+                }
+            }
+            catch(AggregateException ex)
+            {
+                Console.WriteLine($"An error ocurred: {ex.Message}");
+            }            
+        }
+
+        public static void RunParallelForTaskScheduler(int lowerBound, int upperBound)
+        {
+
         }
     }
 }

@@ -11,8 +11,8 @@ class Program
             Console.WriteLine("[2]  - Parallel - For");
             Console.WriteLine("[3]  - Parallel - For - Break");
             Console.WriteLine("[4]  - Parallel - For - Stop");            
-            Console.WriteLine("[5]  - Parallel - For - Cancellation");
-            Console.WriteLine("[6]  - Parallel - For - ParallelOptions - ");
+            Console.WriteLine("[5]  - Parallel - For - ParallelOptions - Cancellation");
+            Console.WriteLine("[6]  - Parallel - For - ParallelOptions - MaxDegreeOfParallelism");
             Console.WriteLine("[7]  - Parallel - For - ParallelOptions - TaskScheduler");
 
             string? key = Console.ReadLine();
@@ -35,6 +35,12 @@ class Program
                     goto default;
                 case "5":
                     ParallelClass.RunParallelForCancellation(0, 10, 2);
+                    goto default;
+                case "6":
+                    ParallelClass.RunParallelForMaxDegreeOfParallelism(0, 10, 2);
+                    goto default;
+                case "7":
+                    ParallelClass.RunParallelForTaskScheduler(0, 10);
                     goto default;
                 default:
                     Console.WriteLine();
