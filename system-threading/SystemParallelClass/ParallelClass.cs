@@ -134,5 +134,56 @@
                 Console.WriteLine("Stopped Iteration");
             }
         }
+
+        public static void RunParallelForCancellation(int lowerBound, int upperBound, int cancellationIndex)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine($"1. Create the CancellationTokenSource and add the token to the ParallelOptions ");
+            CancellationTokenSource cancellationTokenSource = new();
+            ParallelOptions options = new() { CancellationToken = cancellationTokenSource.Token };
+
+            Console.WriteLine($"Start an iteration from {lowerBound} to {upperBound} that will cancell at {cancellationIndex}");
+            try
+            {
+                ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, (i, state) =>
+                {
+                    Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} - Task: {Task.CurrentId} Iteration: {i}");
+
+                    if (i == cancellationIndex)
+                    {
+                        cancellationTokenSource.Cancel();
+                    }
+
+                    int localResult = 0;
+                    for (int j = 0; j < 10; j++)
+                    {
+                        localResult += Random.Shared.Next(100);
+
+                        //simulate long running
+                        Thread.Sleep(localResult);
+                    }
+
+                    Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} - Task: {Task.CurrentId} Iteration: {i} Result: {localResult}");
+                });
+
+                if (result.IsCompleted)
+                {
+                    Console.WriteLine("COMPLETED");
+                }
+            }            
+            catch(OperationCanceledException ex)
+            {
+                Console.WriteLine($"Operation was cancelled : {ex.Message}");
+            }
+            catch (AggregateException ex)
+            {
+                Console.WriteLine($"An error ocurred {ex.Message}");
+            }
+            finally
+            {
+                cancellationTokenSource.Dispose();
+            }
+        }
     }
 }

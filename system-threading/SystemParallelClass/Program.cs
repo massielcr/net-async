@@ -33,6 +33,9 @@ class Program
                     ParallelClass.RunParallelForStop(50, 1, 15, 500);
                     ParallelClass.RunParallelForStop(15, 1, 15, 1000);
                     goto default;
+                case "5":
+                    ParallelClass.RunParallelForCancellation(0, 10, 2);
+                    goto default;
                 default:
                     Console.WriteLine();
                     break;
