@@ -8,8 +8,12 @@ class Program
         {
             Console.WriteLine("OPTIONS:");
             Console.WriteLine("[1]  - Parallel");
-            Console.WriteLine("[2]  - Parallel - For - Break");
-            Console.WriteLine("[3]  - Parallel - For - Stop");
+            Console.WriteLine("[2]  - Parallel - For");
+            Console.WriteLine("[3]  - Parallel - For - Break");
+            Console.WriteLine("[4]  - Parallel - For - Stop");            
+            Console.WriteLine("[5]  - Parallel - For - Cancellation");
+            Console.WriteLine("[6]  - Parallel - For - ParallelOptions - ");
+            Console.WriteLine("[7]  - Parallel - For - ParallelOptions - TaskScheduler");
 
             string? key = Console.ReadLine();
 
@@ -19,10 +23,13 @@ class Program
                     ParallelClass.RunParallel(3);
                     goto default;
                 case "2":
+                    ParallelClass.RunParallelFor(5);
+                    goto default;
+                case "3":
                     ParallelClass.RunParallelForBreak(50, 1, 15, 500);
                     ParallelClass.RunParallelForBreak(15, 1, 15, 1000);
                     goto default;
-                case "3":
+                case "4":
                     ParallelClass.RunParallelForStop(50, 1, 15, 500);
                     ParallelClass.RunParallelForStop(15, 1, 15, 1000);
                     goto default;

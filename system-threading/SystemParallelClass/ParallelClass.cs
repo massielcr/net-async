@@ -26,6 +26,27 @@
             });
         }
 
+        public static void RunParallelFor(int upperBound)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine($"Start the Parallel.For from 0 to {upperBound}");
+
+            int compareTo = 50;
+
+            ParallelLoopResult result = Parallel.For(0, upperBound, i =>
+            {
+                int value = Random.Shared.Next(80);
+
+                if (value > compareTo)
+                {
+                    Console.WriteLine($"Comparison success at {i} with value {value}");
+                }                
+            });
+
+            Console.WriteLine($"Result: {(result.IsCompleted ? "Completed" : "Not Completed")} - LowestBreakIteration: {result.LowestBreakIteration}");
+        }
+
         public static void RunParallelForBreak(int breakIndexUpperBound, int lowerBound, int upperBound, int delayUpperBound)
         {
             Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
@@ -33,7 +54,7 @@
             Console.WriteLine($"1. Generate breakIndex");
             int breakIndex = Random.Shared.Next(1, breakIndexUpperBound);
 
-            Console.WriteLine($"2. Start the Parallel.For from {lowerBound} to {upperBound}");
+            Console.WriteLine($"2. Start the Parallel.For from {lowerBound} to {upperBound} with breakIndex {breakIndex}");
             ParallelOptions options = new() { MaxDegreeOfParallelism = 2 };
             var result = Parallel.For(lowerBound, upperBound, options, (i, state) =>
             {
@@ -77,7 +98,7 @@
             Console.WriteLine("1. Generate stopIndex");
             int stopIndex = Random.Shared.Next(1, breakIndexUpperBound);
 
-            Console.WriteLine($"Start an iteration from {lowerBound} to {upperBound}");
+            Console.WriteLine($"Start an iteration from {lowerBound} to {upperBound} with stopIndex {stopIndex}");
             ParallelOptions options = new() { MaxDegreeOfParallelism = 2 };
             var result = Parallel.For(lowerBound, upperBound, options, (i, state) =>
             {
