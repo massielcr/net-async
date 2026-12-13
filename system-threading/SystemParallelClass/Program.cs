@@ -19,6 +19,7 @@ class Program
             Console.WriteLine("[9]   - Parallel - ForEach - Local State");
             Console.WriteLine("[10]  - Parallel - ForEach - Partitioner");
             Console.WriteLine("[11]  - Parallel - ForEach - ReadCharacters");
+            Console.WriteLine("[12]  - Parallel - Invoke");
 
             string ? key = Console.ReadLine();
 
@@ -60,7 +61,10 @@ class Program
                     goto default;
                 case "11":
                     string path = Path.Combine(GetCurrentFolder(), "files", "CallOfTheWild.txt");
-                    ParallelClass.RunParallelForEachReadCharacters(path);
+                    await ParallelClass.RunParallelForEachReadCharacters(path);
+                    goto default;
+                case "12":
+                    ParallelClass.RunParallelInvoke();
                     goto default;
                 default:
                     Console.WriteLine();

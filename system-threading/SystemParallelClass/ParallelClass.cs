@@ -390,5 +390,36 @@ namespace SystemParallelClass
             Console.WriteLine($" Total vowels:          {vowelsCount,10}");
             Console.WriteLine($" Total non-white-space: {nonWhiteSpaceCount,10}");
         }
+
+        public static void RunParallelInvoke()
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine("1. Create the alpha Action");
+            Action alpha = () =>
+            {
+                Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Method=alpha");
+            };
+
+            Console.WriteLine("2. Run the alpha Action, a beta lambda, and a gamma delegate");
+            try
+            {
+                Parallel.Invoke(
+                    alpha,
+                    () =>
+                    {
+                        Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Method=beta");
+                    },
+                    delegate ()
+                    {
+                        Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Method=gamma");
+                    }
+                    );
+            }
+            catch(AggregateException ex)
+            {
+                Console.WriteLine($"An Error Ocurred: {ex.Message}");
+            }
+        }
     }
 }
