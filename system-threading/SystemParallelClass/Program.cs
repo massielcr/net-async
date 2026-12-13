@@ -1,4 +1,5 @@
-﻿using SystemParallelClass;
+﻿using System.Runtime.CompilerServices;
+using SystemParallelClass;
 
 class Program
 {
@@ -17,6 +18,7 @@ class Program
             Console.WriteLine("[8]   - Parallel - For     - ParallelOptions - TaskScheduler");
             Console.WriteLine("[9]   - Parallel - ForEach - Local State");
             Console.WriteLine("[10]  - Parallel - ForEach - Partitioner");
+            Console.WriteLine("[11]  - Parallel - ForEach - ReadCharacters");
 
             string ? key = Console.ReadLine();
 
@@ -56,10 +58,16 @@ class Program
                 case "10":
                     ParallelClass.RunParallelForEachPartitioner(0, 100000);
                     goto default;
+                case "11":
+                    string path = Path.Combine(GetCurrentFolder(), "files", "CallOfTheWild.txt");
+                    ParallelClass.RunParallelForEachReadCharacters(path);
+                    goto default;
                 default:
                     Console.WriteLine();
                     break;
             }
         }
     }
+
+    static string GetCurrentFolder([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
 }

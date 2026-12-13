@@ -351,5 +351,44 @@ namespace SystemParallelClass
             stopwatch.Stop();
             Console.WriteLine($"Result: {sum} Time: {stopwatch.ElapsedMilliseconds} ms");
         }
+
+        public static async Task RunParallelForEachReadCharacters(string path)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine("1. Create an Func<string, Task<string>> to Read the Characters");
+            Func<string, Task<string>> ReadCharacters = async (path) =>
+            {
+                String text;
+                using (StreamReader sr = new(path))
+                {
+                    text = await sr.ReadToEndAsync();
+                }
+                return text;
+            };
+            string characters = await ReadCharacters(path);
+
+            Console.WriteLine("2. Start the Parallel.ForEach to count Vowels and NonWhiteSpace");
+            int vowelsCount = 0;
+            int nonWhiteSpaceCount = 0;
+
+            ParallelLoopResult result = Parallel.ForEach(characters, (ch) =>
+            {
+                char current = Char.ToUpper(ch);
+                if ("AEIOU".IndexOf(current) >= 0)
+                {
+                    Interlocked.Increment(ref vowelsCount);
+                }
+                if (!Char.IsWhiteSpace(ch))
+                {
+                    Interlocked.Increment(ref nonWhiteSpaceCount);
+                }
+            });
+
+            Console.WriteLine("3. Display Results:");
+            Console.WriteLine($" Total characters:      {characters.Length,10}");
+            Console.WriteLine($" Total vowels:          {vowelsCount,10}");
+            Console.WriteLine($" Total non-white-space: {nonWhiteSpaceCount,10}");
+        }
     }
 }
