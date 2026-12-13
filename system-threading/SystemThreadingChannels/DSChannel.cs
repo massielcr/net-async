@@ -12,6 +12,7 @@ namespace SystemThreadingChannels
             Task producer = ProduceAsync(channel.Writer, itemsCount);
             Task consumer = ConsumeAsync(channel.Reader);
 
+            await Task.WhenAll(producer, consumer);
 
             static async Task ProduceAsync(ChannelWriter<int> writer, int count)
             {
