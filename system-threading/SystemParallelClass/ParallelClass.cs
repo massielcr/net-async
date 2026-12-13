@@ -196,7 +196,7 @@
             Console.WriteLine($"2. Start an iteration from {lowerBound} to {upperBound} with a MaxDegreeOfParallelism of {maxDegreeOfParallelism}");
             try
             {
-                ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, (i, state) =>
+                ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, (i) =>
                 {
                     Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Task: {Task.CurrentId} Iteration: {i}");
                 });
@@ -205,6 +205,45 @@
                 {
                     Console.WriteLine("3. COMPLETED");
                 }
+            }
+            catch(AggregateException ex)
+            {
+                Console.WriteLine($"An error ocurred: {ex.Message}");
+            }            
+        }
+
+        public static void RunParallelForMaxDegreeOfParallelismWithState(int lowerBound, int upperBound, int maxDegreeOfParallelism)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Console.WriteLine("1. Define and Implement an Func<int,int>");
+            Func<int, int> Compute = (n) =>
+            {
+                Thread.Sleep(500);
+                return Random.Shared.Next(n);
+            };
+
+            Console.WriteLine($"1. Create the ParallelOptions and pass the MaxDegreeOfParallelism: {maxDegreeOfParallelism}");
+            ParallelOptions options = new() { MaxDegreeOfParallelism = maxDegreeOfParallelism };
+
+            Console.WriteLine($"2. Start an iteration from {lowerBound} to {upperBound} with a MaxDegreeOfParallelism of {maxDegreeOfParallelism}");
+            try
+            {
+                int totalSum = 0;
+                ParallelLoopResult result = Parallel.For(lowerBound, upperBound, options, 
+                    () => 0, 
+                    (i, loop, state) =>
+                    {
+                        int current = Compute(i);
+
+                        Console.WriteLine($"Thread: {Environment.CurrentManagedThreadId} Task: {Task.CurrentId} Iteration: {i} State: {state} Current: {current}");
+
+                        return state + current;
+                    },
+                    state => Interlocked.Add(ref totalSum, state)
+                 );
+
+                Console.WriteLine($"3. COMPLETED - Result: {totalSum}");
             }
             catch(AggregateException ex)
             {
