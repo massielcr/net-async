@@ -1,4 +1,7 @@
-﻿namespace SystemParallelClass
+﻿using System.Collections.Concurrent;
+using System.Diagnostics;
+
+namespace SystemParallelClass
 {
     internal static class ParallelClass
     {
@@ -303,6 +306,50 @@
             {
                 Console.WriteLine($"An error ocurred: {ex.Message}");
             }
+        }
+
+        public static void RunParallelForEachPartitioner(int lowerBound, int upperBound)
+        {
+            Console.WriteLine($"Main Thread: {Environment.CurrentManagedThreadId}");
+
+            Stopwatch? stopwatch = null;
+            
+
+            Console.WriteLine($"1. Sequential from {lowerBound} to {upperBound}");
+            long sum = 0;
+            stopwatch = Stopwatch.StartNew();
+            for(int i = lowerBound; i < upperBound; i++) { sum += i; }
+            stopwatch.Stop();
+            Console.WriteLine($"Result: {sum} Time: {stopwatch.ElapsedMilliseconds} ms");
+
+
+            Console.WriteLine($"2. Parallel.For from {lowerBound} to {upperBound}");
+            sum = 0;
+            stopwatch = Stopwatch.StartNew();
+            Parallel.For(lowerBound, upperBound, i => { Interlocked.Add(ref sum, i); });
+            stopwatch.Stop();
+            Console.WriteLine($"Result: {sum} Time: {stopwatch.ElapsedMilliseconds} ms");
+
+
+            Console.WriteLine($"3. Parallel.For with locals from {lowerBound} to {upperBound}");
+            sum = 0;
+            stopwatch = Stopwatch.StartNew();
+            Parallel.For(lowerBound, upperBound, () => 0, (i, state, prevLocal) => { prevLocal += i; return prevLocal; }, local => Interlocked.Add(ref sum, local));
+            stopwatch.Stop();
+            Console.WriteLine($"Result: {sum} Time: {stopwatch.ElapsedMilliseconds} ms");
+
+
+            Console.WriteLine($"4. Parallel.ForEach Partitioner from {lowerBound} to {upperBound}");
+            sum = 0;
+            stopwatch = Stopwatch.StartNew();
+            Parallel.ForEach(Partitioner.Create(lowerBound, upperBound), (range) => 
+            {
+                long local = 0;
+                for(long i = range.Item1; i < range.Item2; i++) { local += 1; }
+                Interlocked.Add(ref sum, local); 
+            });
+            stopwatch.Stop();
+            Console.WriteLine($"Result: {sum} Time: {stopwatch.ElapsedMilliseconds} ms");
         }
     }
 }

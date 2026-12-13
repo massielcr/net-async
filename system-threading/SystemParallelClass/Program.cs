@@ -7,17 +7,20 @@ class Program
         while (true)
         {
             Console.WriteLine("OPTIONS:");
-            Console.WriteLine("[1]  - Parallel");
-            Console.WriteLine("[2]  - Parallel - For");
-            Console.WriteLine("[3]  - Parallel - For - Break");
-            Console.WriteLine("[4]  - Parallel - For - Stop");            
-            Console.WriteLine("[5]  - Parallel - For - ParallelOptions - Cancellation");
-            Console.WriteLine("[6]  - Parallel - For - ParallelOptions - MaxDegreeOfParallelism");
-            Console.WriteLine("[7]  - Parallel - For - ParallelOptions - MaxDegreeOfParallelism - State");
-            Console.WriteLine("[8]  - Parallel - For - ParallelOptions - TaskScheduler");
-            Console.WriteLine("[9]  - Parallel - ForEach - local state");
+            Console.WriteLine("[1]   - Parallel");
+            Console.WriteLine("[2]   - Parallel - For");
+            Console.WriteLine("[3]   - Parallel - For     - Break");
+            Console.WriteLine("[4]   - Parallel - For     - Stop");            
+            Console.WriteLine("[5]   - Parallel - For     - ParallelOptions - Cancellation");
+            Console.WriteLine("[6]   - Parallel - For     - ParallelOptions - MaxDegreeOfParallelism");
+            Console.WriteLine("[7]   - Parallel - For     - ParallelOptions - MaxDegreeOfParallelism - State");
+            Console.WriteLine("[8]   - Parallel - For     - ParallelOptions - TaskScheduler");
+            Console.WriteLine("[9]   - Parallel - ForEach - Local State");
+            Console.WriteLine("[10]  - Parallel - ForEach - Partitioner");
 
             string ? key = Console.ReadLine();
+
+            int[] input = { 4, 1, 6, 2, 9, 5, 10, 3 };
 
             switch (key)
             {
@@ -47,9 +50,11 @@ class Program
                 case "8":
                     ParallelClass.RunParallelForTaskScheduler(0, 10);
                     goto default;
-                case "9":
-                    int[] input = { 4, 1, 6, 2, 9, 5, 10, 3 };
+                case "9":                    
                     ParallelClass.RunParallelForEachLocalState(input);
+                    goto default;
+                case "10":
+                    ParallelClass.RunParallelForEachPartitioner(0, 100000);
                     goto default;
                 default:
                     Console.WriteLine();
